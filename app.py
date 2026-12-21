@@ -10,6 +10,8 @@ try:
 except ImportError:
     pass
 
+MODEL_NAME = "openai/gpt-oss-120b"
+
 
 def get_default_api_key() -> str:
     try:
@@ -22,7 +24,7 @@ def get_default_api_key() -> str:
 
 st.set_page_config(page_title="AI Quiz Generator", page_icon="🧠", layout="centered")
 st.title("🧠 AI Quiz Generator")
-st.caption("Powered by Groq API (Free Tier)")
+st.caption(f"Powered by Groq API ({MODEL_NAME})")
 
 with st.sidebar:
     st.header("Settings")
@@ -32,15 +34,7 @@ with st.sidebar:
         type="password",
         help="Get a free key at console.groq.com/keys",
     )
-    model = st.selectbox(
-        "Free Model",
-        options=[
-            "openai/gpt-oss-120b",
-            "openai/gpt-oss-20b",
-            "qwen/qwen3.8-27b",
-        ],
-        index=0,
-    )
+    st.text_input("Model", value=MODEL_NAME, disabled=True)
     num_questions = st.slider("Number of Questions", min_value=3, max_value=10, value=5)
     difficulty = st.selectbox("Difficulty", ["Easy", "Medium", "Hard"], index=1)
 
@@ -108,7 +102,7 @@ if st.button("Generate Quiz", type="primary", use_container_width=True):
             try:
                 client = Groq(api_key=api_key)
                 st.session_state.quiz = generate_quiz(
-                    client, model, topic.strip(), num_questions, difficulty
+                    client, MODEL_NAME, topic.strip(), num_questions, difficulty
                 )
                 st.session_state.submitted = False
             except Exception as e:
